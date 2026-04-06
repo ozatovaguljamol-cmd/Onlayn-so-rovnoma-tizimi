@@ -1,0 +1,1662 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onlayn so‘rovnoma tizimi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-card: rgba(19, 19, 26, 0.82);
+      --surface: rgba(30, 30, 46, 0.86);
+      --accent: #6c63ff;
+      --accent-2: #ff6584;
+      --text-primary: #f0f0ff;
+      --text-muted: #8888aa;
+      --success: #43e97b;
+      --warning: #f7971e;
+      --danger: #ff4d6d;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --line: linear-gradient(90deg, rgba(108,99,255,0), rgba(108,99,255,0.9), rgba(255,101,132,0.8), rgba(255,101,132,0));
+      --bg-main: var(--bg-dark);
+      --bg-elevated: var(--bg-card);
+      --text-secondary: var(--text-muted);
+      --card-border: var(--border);
+      --input-bg: rgba(255,255,255,0.04);
+      --scrollbar: rgba(255,255,255,0.18);
+      --hero-gradient: radial-gradient(circle at top left, rgba(108,99,255,0.18), transparent 28%), radial-gradient(circle at top right, rgba(255,101,132,0.14), transparent 25%), linear-gradient(180deg, #0a0a0f 0%, #0d0f17 100%);
+    }
+
+    body.light {
+      --bg-main: #f6f7ff;
+      --bg-elevated: rgba(255,255,255,0.74);
+      --surface: rgba(255,255,255,0.92);
+      --text-primary: #171729;
+      --text-secondary: #666683;
+      --card-border: rgba(15,15,30,0.08);
+      --input-bg: rgba(17,24,39,0.05);
+      --scrollbar: rgba(17,24,39,0.18);
+      --shadow: 0 24px 80px rgba(50, 60, 100, 0.14);
+      --hero-gradient: radial-gradient(circle at top left, rgba(108,99,255,0.12), transparent 28%), radial-gradient(circle at top right, rgba(255,101,132,0.1), transparent 25%), linear-gradient(180deg, #eef2ff 0%, #fafaff 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--hero-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 300ms ease, color 300ms ease;
+      overflow-x: hidden;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: -1;
+      filter: blur(8px);
+    }
+    body::before {
+      width: 380px;
+      height: 380px;
+      top: -80px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(108,99,255,0.18), transparent 60%);
+    }
+    body::after {
+      width: 420px;
+      height: 420px;
+      bottom: -160px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(255,101,132,0.16), transparent 60%);
+    }
+    ::selection { background: rgba(108, 99, 255, 0.32); color: var(--text-primary); }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    a, button, input, select, textarea { font: inherit; }
+    button {
+      border: none;
+      cursor: pointer;
+      transition: transform 300ms ease, box-shadow 300ms ease, opacity 300ms ease, background 300ms ease, border-color 300ms ease;
+    }
+    button:active { transform: translateY(1px) scale(0.99); }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 300ms ease, transform 300ms ease, box-shadow 300ms ease;
+    }
+    input:focus, select:focus, textarea:focus, button:focus-visible, [tabindex]:focus-visible {
+      border-color: rgba(108,99,255,0.7);
+      box-shadow: 0 0 0 4px rgba(108,99,255,0.18);
+      outline: none;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    h1, h2, h3, h4 { font-family: "Syne", sans-serif; letter-spacing: -0.03em; }
+    .app-shell { width: min(1440px, calc(100% - 1.5rem)); margin: 0 auto; padding: 1rem 0 3rem; animation: fadeIn 500ms ease both; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      box-shadow: 0 16px 34px rgba(108,99,255,0.3);
+    }
+    .brand small {
+      display: block;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.68rem;
+      margin-bottom: 0.15rem;
+    }
+    .brand h1 { font-size: clamp(1.15rem, 2vw, 1.6rem); }
+    .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .theme-toggle, .icon-btn, .ghost-btn, .primary-btn, .secondary-btn, .danger-btn, .status-btn, .chip { border-radius: 999px; }
+    .theme-toggle, .icon-btn {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      box-shadow: var(--shadow);
+    }
+    .theme-toggle:hover, .icon-btn:hover, .card:hover, .question-card:hover, .survey-card:hover { transform: translateY(-4px); }
+    .hero-card, .card, .modal-panel, .drawer, .survey-card, .question-card, .stat-card, .preview-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+    }
+    .hero-card { padding: clamp(1.4rem, 3vw, 2.2rem); position: relative; overflow: hidden; }
+    .hero-card::after, .card::before, .preview-shell::before, .modal-panel::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+      opacity: 0.8;
+    }
+    .hero-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+    .hero-card p { color: var(--text-secondary); max-width: 64ch; margin-top: 0.9rem; line-height: 1.6; }
+    .primary-btn, .secondary-btn, .ghost-btn, .danger-btn, .status-btn, .chip {
+      padding: 0.82rem 1.2rem;
+      color: var(--text-primary);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      min-height: 46px;
+    }
+    .primary-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 16px 30px rgba(108,99,255,0.26); }
+    .secondary-btn { background: rgba(108,99,255,0.12); border-color: rgba(108,99,255,0.25); }
+    .ghost-btn, .chip, .status-btn { background: rgba(255,255,255,0.04); border-color: var(--card-border); }
+    .danger-btn { background: rgba(255,77,109,0.14); border-color: rgba(255,77,109,0.24); color: #ffd5dd; }
+    .section-stack, .survey-grid, .question-list, .analytics-grid, .text-answer-list, .response-list, .hero-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+    .stat-card { padding: 1.2rem; position: relative; overflow: hidden; min-height: 148px; }
+    .stat-card small { color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; }
+    .stat-card h3 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-top: 0.7rem; }
+    .stat-card p { color: var(--text-secondary); margin-top: 0.4rem; }
+    .card { padding: 1.2rem; overflow: hidden; }
+    .card-header, .toolbar, .filter-row, .inline-row, .question-actions, .wizard-footer, .response-viewer-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .card-header { justify-content: space-between; margin-bottom: 1rem; }
+    .card-header p { color: var(--text-secondary); margin-top: 0.3rem; }
+    .segmented {
+      display: inline-flex;
+      gap: 0.4rem;
+      padding: 0.35rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--card-border);
+    }
+    .segmented button {
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .segmented button.active {
+      background: linear-gradient(135deg, rgba(108,99,255,0.95), rgba(255,101,132,0.9));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(108,99,255,0.22);
+    }
+    .filter-grid, .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem; }
+    .survey-card { padding: 1.15rem; display: grid; gap: 0.95rem; }
+    .meta-row, .badge-row { display: flex; flex-wrap: wrap; gap: 0.6rem; color: var(--text-secondary); font-size: 0.92rem; }
+    .badge, .status-badge, .tiny-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      padding: 0.38rem 0.68rem;
+      font-size: 0.82rem;
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.05);
+    }
+    .status-active { color: #b8ffd0; background: rgba(67,233,123,0.14); border-color: rgba(67,233,123,0.24); }
+    .status-closed { color: #ffd7ab; background: rgba(247,151,30,0.14); border-color: rgba(247,151,30,0.24); }
+    .status-draft { color: #cfcffc; background: rgba(108,99,255,0.12); border-color: rgba(108,99,255,0.24); }
+    .badge-accent { background: rgba(108,99,255,0.14); border-color: rgba(108,99,255,0.24); color: #d8d6ff; }
+    .badge-warning { background: rgba(247,151,30,0.14); border-color: rgba(247,151,30,0.24); color: #ffd5a8; }
+    .builder-layout { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr); align-items: start; }
+    .builder-panel, .preview-shell { padding: 1.2rem; position: sticky; top: 88px; }
+    .question-card {
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.04);
+      display: grid;
+      gap: 0.9rem;
+      cursor: grab;
+      position: relative;
+      animation: fadeUp 500ms ease both;
+    }
+    .question-card.dragging { opacity: 0.45; transform: rotate(1deg); }
+    .option-row { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: center; margin-bottom: 0.55rem; }
+    .switch { position: relative; display: inline-flex; width: 52px; height: 30px; align-items: center; }
+    .switch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .slider {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--card-border);
+      position: relative;
+      transition: background 300ms ease;
+    }
+    .slider::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 4px;
+      transition: transform 300ms ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .switch input:checked + .slider::after { transform: translateX(21px); }
+    .preview-shell { min-height: 480px; display: grid; gap: 1rem; }
+    .preview-surface {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: grid;
+      gap: 1rem;
+      min-height: 360px;
+    }
+    .preview-question { padding: 0.9rem; border-radius: var(--radius-md); border: 1px solid var(--card-border); background: rgba(255,255,255,0.03); }
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0;
+      transition: width 300ms ease;
+    }
+    .wizard-card { min-height: 420px; display: grid; gap: 1rem; }
+    .wizard-step { padding: 1rem; border-radius: var(--radius-lg); border: 1px solid var(--card-border); background: rgba(255,255,255,0.04); animation: slideIn 350ms ease both; }
+    .wizard-step.shake { animation: shake 360ms ease; }
+    .choice-list { display: grid; gap: 0.7rem; margin-top: 1rem; }
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+    .choice-item input { width: auto; }
+    .star-row { display: flex; gap: 0.4rem; margin-top: 0.8rem; flex-wrap: wrap; }
+    .star-btn { font-size: 1.7rem; background: transparent; color: rgba(255,255,255,0.22); padding: 0.1rem; }
+    .star-btn.active { color: #ffd166; transform: translateY(-2px); }
+    .linear-scale-row { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    .linear-scale-labels { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.9rem; }
+    .countdown { font-weight: 700; color: #ffd3a5; }
+    .analytics-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .chart-wrap { height: 240px; position: relative; }
+    .bar-stack { display: grid; gap: 0.8rem; margin-top: 1rem; }
+    .bar-row { display: grid; gap: 0.35rem; }
+    .bar-row header { display: flex; justify-content: space-between; gap: 0.6rem; color: var(--text-secondary); font-size: 0.92rem; }
+    .bar-track { width: 100%; height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); }
+    .bar-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation: barGrow 900ms ease forwards; }
+    .text-answer-item, .response-answer-item { border-radius: var(--radius-md); border: 1px solid var(--card-border); background: rgba(255,255,255,0.04); padding: 0.9rem; display: grid; gap: 0.6rem; }
+    .pagination { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .empty-state, .loading-state {
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 1rem;
+      padding: 2rem;
+      color: var(--text-secondary);
+    }
+    .empty-state svg { width: 140px; opacity: 0.9; }
+    .skeleton { position: relative; overflow: hidden; background: rgba(255,255,255,0.06); border-radius: var(--radius-md); min-height: 80px; }
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+    .toast-stack {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: grid;
+      gap: 0.8rem;
+      z-index: 100;
+      width: min(360px, calc(100% - 2rem));
+    }
+    .toast {
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      color: #fff;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: start;
+      gap: 0.8rem;
+      animation: fadeUp 300ms ease both;
+    }
+    .toast.success { background: linear-gradient(135deg, #179d52, #43e97b); }
+    .toast.error { background: linear-gradient(135deg, #b11b3b, #ff4d6d); }
+    .toast.warning { background: linear-gradient(135deg, #c56d0f, #f7971e); }
+    .toast.info { background: linear-gradient(135deg, #3e46d6, #6c63ff); }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,8,14,0.62);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 90;
+    }
+    .modal.active { display: flex; }
+    .modal-panel { width: min(520px, 100%); padding: 1.2rem; animation: fadeUp 260ms ease both; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    .hidden { display: none !important; }
+    .stagger > * { opacity: 0; animation: fadeUp 550ms ease forwards; }
+    .stagger > *:nth-child(1) { animation-delay: 40ms; }
+    .stagger > *:nth-child(2) { animation-delay: 90ms; }
+    .stagger > *:nth-child(3) { animation-delay: 140ms; }
+    .stagger > *:nth-child(4) { animation-delay: 190ms; }
+    .stagger > *:nth-child(5) { animation-delay: 240ms; }
+    .stagger > *:nth-child(6) { animation-delay: 290ms; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    @keyframes barGrow { from { width: 0; } to { width: var(--target, 50%); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    @media (max-width: 1080px) {
+      .builder-layout { grid-template-columns: 1fr; }
+      .builder-panel, .preview-shell { position: static; }
+    }
+    @media (max-width: 720px) {
+      .app-shell { width: min(100% - 1rem, 1440px); }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .wizard-footer { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <div class="modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="card-header">
+        <div>
+          <h3 id="confirmTitle">Amalni tasdiqlang</h3>
+          <p id="confirmText">Davom etishni istaysizmi?</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="ghost-btn" id="confirmCancel" aria-label="Oynani bekor qilish">Bekor qilish</button>
+        <button class="danger-btn" id="confirmAccept" aria-label="Amalni tasdiqlash">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+  <main class="app-shell" id="app"></main>
+  <script>
+    /*
+      localStorage schema
+      survey-system-v1 = {
+        settings: { theme: "dark" | "light", selectedRole: "respondent" | "admin", fingerprint: string },
+        surveys: [{ id, title, description, category, deadline, createdAt, updatedAt, status, questions: [] }],
+        responses: [{ id, surveyId, fingerprint, submittedAt, completionSeconds, answers: {} }],
+        drafts: { [surveyId]: { answers: object, currentStep: number, mode: "single" | "all", savedAt: string } }
+      }
+    */
+    class Storage {
+      static KEY = "survey-system-v1";
+      static defaultState() {
+        return {
+          settings: {
+            theme: "dark",
+            selectedRole: "respondent",
+            fingerprint: this.getOrCreateFingerprint()
+          },
+          surveys: [],
+          responses: [],
+          drafts: {}
+        };
+      }
+      static getOrCreateFingerprint() {
+        const key = "survey-system-fingerprint";
+        try {
+          let id = localStorage.getItem(key);
+          if (!id) {
+            id = crypto.randomUUID();
+            localStorage.setItem(key, id);
+          }
+          return id;
+        } catch (error) {
+          return `fp-${Date.now()}`;
+        }
+      }
+      static safeLoad() {
+        try {
+          const raw = localStorage.getItem(this.KEY);
+          if (!raw) {
+            const seeded = Seeder.createSeedState(this.defaultState());
+            this.save(seeded);
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            ...this.defaultState(),
+            ...parsed,
+            settings: { ...this.defaultState().settings, ...(parsed.settings || {}) },
+            drafts: parsed.drafts || {}
+          };
+        } catch (error) {
+          UI.toast("Saqlangan ma'lumotlarni o‘qib bo‘lmadi. Namunaviy ma'lumotlar tiklandi.", "warning");
+          const seeded = Seeder.createSeedState(this.defaultState());
+          this.save(seeded);
+          return seeded;
+        }
+      }
+      static save(state) {
+        try {
+          localStorage.setItem(this.KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          UI.toast("LocalStorage to‘la yoki bloklangan. O‘zgarishlar saqlanmadi.", "error");
+          return false;
+        }
+      }
+      static patch(mutator) {
+        const state = this.safeLoad();
+        const nextState = mutator(structuredClone(state)) || state;
+        this.save(nextState);
+        return nextState;
+      }
+    }
+
+    class Seeder {
+      static categories = ["Ta'lim", "Texnologiya", "Sog‘liq"];
+      static createSeedState(base) {
+        const now = new Date();
+        const surveys = [
+          this.createEducationSurvey(now),
+          this.createTechnologySurvey(now),
+          this.createHealthSurvey(now)
+        ];
+        const responses = surveys.flatMap((survey, index) => this.createResponsesForSurvey(survey, 9 + index * 2));
+        return { ...base, surveys, responses };
+      }
+      static baseSurvey({ title, description, category, deadline, status, questions }) {
+        const createdAt = new Date(Date.now() - Math.floor(Math.random() * 1000 * 60 * 60 * 24 * 14)).toISOString();
+        return {
+          id: `survey-${crypto.randomUUID()}`,
+          title,
+          description,
+          category,
+          deadline,
+          createdAt,
+          updatedAt: createdAt,
+          status,
+          questions
+        };
+      }
+      static question(type, title, extra = {}) {
+        return {
+          id: crypto.randomUUID(),
+          type,
+          title,
+          helpText: extra.helpText || "",
+          required: extra.required ?? true,
+          options: extra.options || [],
+          min: extra.min ?? 0,
+          max: extra.max ?? 10,
+          minLabel: extra.minLabel || "Low",
+          maxLabel: extra.maxLabel || "High"
+        };
+      }
+      static createEducationSurvey(now) {
+        return this.baseSurvey({
+          title: "Ta'lim jarayoni sifati bo‘yicha so‘rov",
+          description: "Semestr davomida kurs aniqligi, yuklama muvozanati va qo‘llab-quvvatlash sifatini baholash.",
+          category: "Ta'lim",
+          deadline: new Date(now.getTime() + 1000 * 60 * 60 * 24 * 8).toISOString().slice(0, 10),
+          status: "Faol",
+          questions: [
+            this.question("radio", "Fan maqsadlari qanchalik aniq tushuntirildi?", { options: ["Juda aniq", "Asosan aniq", "O‘rtacha", "Noaniq"] }),
+            this.question("checkbox", "Qaysi o‘quv resurslari sizga eng ko‘p yordam berdi?", { options: ["Ma'ruza matnlari", "Yozib olingan videolar", "Guruh muhokamasi", "Laboratoriya ishlari", "O‘qituvchi bilan maslahat"] }),
+            this.question("rating", "O‘qituvchining darsdagi faolligini baholang"),
+            this.question("linear", "Haftalik yuklama qanchalik qulay edi?", { min: 0, max: 10, minLabel: "Juda yengil", maxLabel: "Juda og‘ir" }),
+            this.question("longtext", "Keyingi semestr uchun nimani yaxshilash kerak?", { required: false }),
+            this.question("yesno", "Bu fanni do‘stingizga tavsiya qilasizmi?")
+          ]
+        });
+      }
+      static createTechnologySurvey(now) {
+        return this.baseSurvey({
+          title: "Sun'iy intellekt vositalaridan foydalanish so‘rovi",
+          description: "Kundalik ish jarayonida AI vositalariga ishonch, foydalanish tezligi va tayyorgarlik darajasini aniqlash.",
+          category: "Texnologiya",
+          deadline: new Date(now.getTime() + 1000 * 60 * 60 * 24 * 14).toISOString().slice(0, 10),
+          status: "Faol",
+          questions: [
+            this.question("radio", "Haftasiga AI vositalaridan qanchalik tez-tez foydalanasiz?", { options: ["Har kuni", "Bir necha marta", "Bir-ikki marta", "Kamdan-kam"] }),
+            this.question("checkbox", "AI vositalarining qaysi qo‘llanilishi siz uchun muhim?", { options: ["Izlanish", "Matn yozish", "Kod yozish", "Ma'lumot tahlili", "Dizayn"] }),
+            this.question("shorttext", "Eng ko‘p ishonadigan AI mahsulotingiz qaysi?", { required: false }),
+            this.question("rating", "AI yaratgan natijalarga ishonchingizni baholang"),
+            this.question("linear", "Premium AI funksiyalari uchun pul to‘lash ehtimolingiz qanday?", { min: 0, max: 10, minLabel: "Hech qachon", maxLabel: "Juda yuqori" }),
+            this.question("date", "Birinchi marta AI yordamchisini qachon sinab ko‘rgansiz?", { required: false }),
+            this.question("yesno", "Universitetda AI savodxonligi alohida o‘qitilishi kerakmi?")
+          ]
+        });
+      }
+      static createHealthSurvey(now) {
+        return this.baseSurvey({
+          title: "Talabalar salomatligi bo‘yicha tezkor so‘rov",
+          description: "Stress, uyqu, jismoniy faollik va xizmatlardan xabardorlikni o‘lchab, farovonlik tashabbuslarini yaxshilash.",
+          category: "Sog‘liq",
+          deadline: new Date(now.getTime() + 1000 * 60 * 60 * 24 * 5).toISOString().slice(0, 10),
+          status: "Yopiq",
+          questions: [
+            this.question("radio", "Bu hafta energiya darajangizni qanday baholaysiz?", { options: ["A'lo", "Yaxshi", "O‘rtacha", "Past"] }),
+            this.question("checkbox", "Bu hafta qaysi foydali odatlarni bajardingiz?", { options: ["Mashq qilish", "Meditatsiya", "Ovqat rejalash", "Raqamli tanaffus", "Kundalik yuritish"], required: false }),
+            this.question("rating", "Umumiy stress darajangizni baholang"),
+            this.question("linear", "O‘rtacha necha soat uxlayapsiz?", { min: 0, max: 12, minLabel: "0 soat", maxLabel: "12 soat" }),
+            this.question("longtext", "Sizga eng ko‘p qanday sog‘lomlashtirish yordami kerak?", { required: false }),
+            this.question("yesno", "Psixologik maslahat xizmatiga qayerdan murojaat qilishni bilasizmi?")
+          ]
+        });
+      }
+      static createResponsesForSurvey(survey, count) {
+        return Array.from({ length: count }, (_, index) => {
+          const answers = {};
+          survey.questions.forEach((question) => { answers[question.id] = this.generateAnswer(question, index); });
+          return {
+            id: crypto.randomUUID(),
+            surveyId: survey.id,
+            fingerprint: crypto.randomUUID(),
+            submittedAt: new Date(Date.now() - index * 1000 * 60 * 60 * 9).toISOString(),
+            completionSeconds: 60 + Math.floor(Math.random() * 220),
+            answers
+          };
+        });
+      }
+      static generateAnswer(question, index) {
+        switch (question.type) {
+          case "radio": return question.options[Math.floor(Math.random() * question.options.length)];
+          case "checkbox": {
+            const picks = question.options.filter(() => Math.random() > 0.55).slice(0, 3);
+            return picks.length ? picks : [question.options[index % question.options.length]];
+          }
+          case "shorttext": return ["ChatGPT", "Notion AI", "GitHub Copilot", "Claude", "GrammarlyGO"][index % 5];
+          case "longtext": return [
+            "Ko‘proq amaliy seminarlar jarayonni ancha foydali qiladi.",
+            "Jadval va yordam kanallari bo‘yicha aniqroq axborot kerak.",
+            "Hozirgi tajriba yaxshi, lekin sur'atni yaxshilash mumkin.",
+            "Mobil qurilmalarda qulaylik oshsa, qatnashuv sezilarli ko‘payadi."
+          ][index % 4];
+          case "rating": return 2 + (index % 4);
+          case "linear": return Math.min(question.max, Math.max(question.min, question.min + (index * 2) % (question.max - question.min + 1)));
+          case "yesno": return index % 3 !== 0;
+          case "date": return new Date(Date.now() - 1000 * 60 * 60 * 24 * (60 + index * 5)).toISOString().slice(0, 10);
+          default: return "";
+        }
+      }
+    }
+
+    class Utils {
+      static formatDate(date) {
+        return new Date(date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      }
+      static daysLeft(deadline) {
+        const diff = new Date(deadline).setHours(23, 59, 59, 999) - Date.now();
+        const days = Math.ceil(diff / 86400000);
+        if (days < 0) return "Yopilgan";
+        if (days === 0) return "Bugun tugaydi";
+        if (days === 1) return "1 kun qoldi";
+        return `${days} kun qoldi`;
+      }
+      static statusClass(status) {
+        return status === "Faol" ? "status-active" : status === "Yopiq" ? "status-closed" : "status-draft";
+      }
+      static slugify(text) {
+        return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+      static downloadFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      static csvEscape(value) {
+        const stringValue = Array.isArray(value) ? value.join("; ") : String(value ?? "");
+        return `"${stringValue.replace(/"/g, '""')}"`;
+      }
+    }
+
+    class UI {
+      static toast(message, type = "info") {
+        const stack = document.getElementById("toastStack");
+        if (!stack) return;
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<strong>${type.toUpperCase()}</strong><div>${message}</div>`;
+        stack.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-8px)";
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+      static confirm({ title, text, confirmText = "Tasdiqlash", onConfirm }) {
+        const modal = document.getElementById("confirmModal");
+        const titleNode = document.getElementById("confirmTitle");
+        const textNode = document.getElementById("confirmText");
+        const accept = document.getElementById("confirmAccept");
+        const cancel = document.getElementById("confirmCancel");
+        titleNode.textContent = title;
+        textNode.textContent = text;
+        accept.textContent = confirmText;
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        const close = () => {
+          modal.classList.remove("active");
+          modal.setAttribute("aria-hidden", "true");
+          accept.onclick = null;
+          cancel.onclick = null;
+        };
+        accept.onclick = () => { close(); onConfirm?.(); };
+        cancel.onclick = close;
+      }
+      static emptyState(title, text, buttonText, action) {
+        return `
+          <div class="empty-state">
+            <svg viewBox="0 0 180 140" fill="none" aria-hidden="true">
+              <rect x="24" y="20" width="132" height="92" rx="18" fill="rgba(108,99,255,0.14)" stroke="rgba(108,99,255,0.38)" />
+              <path d="M52 52H128" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+              <path d="M52 74H108" stroke="currentColor" stroke-width="8" stroke-linecap="round" opacity="0.7" />
+              <circle cx="126" cy="88" r="18" fill="rgba(255,101,132,0.18)" stroke="rgba(255,101,132,0.7)" />
+            </svg>
+            <div>
+              <h3>${title}</h3>
+              <p>${text}</p>
+            </div>
+            <button class="primary-btn" data-action="${action}">${buttonText}</button>
+          </div>
+        `;
+      }
+    }
+
+    class BaseView {
+      escape(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      }
+    }
+
+    class SurveyBuilder extends BaseView {
+      constructor(app) {
+        super();
+        this.app = app;
+        this.currentSurvey = this.createBlankSurvey();
+        this.draggedQuestionId = null;
+      }
+      createBlankSurvey() {
+        return {
+          id: `survey-${crypto.randomUUID()}`,
+          title: "",
+          description: "",
+          category: "Ta'lim",
+          deadline: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          status: "Qoralama",
+          questions: [this.createQuestion("radio")]
+        };
+      }
+      createQuestion(type = "shorttext") {
+        return {
+          id: crypto.randomUUID(),
+          type,
+          title: "",
+          helpText: "",
+          required: false,
+          options: ["Option 1", "Option 2"],
+          min: 0,
+          max: 10,
+          minLabel: "Past",
+          maxLabel: "Yuqori"
+        };
+      }
+      loadSurvey(surveyId) {
+        const survey = this.app.state.surveys.find((item) => item.id === surveyId);
+        this.currentSurvey = survey ? structuredClone(survey) : this.createBlankSurvey();
+      }
+      syncMetaFromForm() {
+        this.currentSurvey.title = document.getElementById("surveyTitle")?.value.trim() || "";
+        this.currentSurvey.description = document.getElementById("surveyDescription")?.value.trim() || "";
+        this.currentSurvey.category = document.getElementById("surveyCategory")?.value || "Ta'lim";
+        this.currentSurvey.deadline = document.getElementById("surveyDeadline")?.value || new Date().toISOString().slice(0, 10);
+        this.currentSurvey.status = document.getElementById("surveyStatus")?.value || "Qoralama";
+        this.currentSurvey.updatedAt = new Date().toISOString();
+      }
+      updateQuestion(id, field, value, optionIndex = null) {
+        const question = this.currentSurvey.questions.find((item) => item.id === id);
+        if (!question) return;
+        if (field === "type") {
+          question.type = value;
+          if (["radio", "checkbox"].includes(value) && (!question.options || question.options.length < 2)) {
+            question.options = ["Variant 1", "Variant 2"];
+          }
+        } else if (field === "required") {
+          question.required = value;
+        } else if (field === "option" && optionIndex !== null) {
+          question.options[optionIndex] = value;
+        } else if (["min", "max"].includes(field)) {
+          question[field] = Number(value);
+        } else {
+          question[field] = value;
+        }
+      }
+      addQuestion(type = "shorttext") { this.currentSurvey.questions.push(this.createQuestion(type)); }
+      addOption(questionId) {
+        const question = this.currentSurvey.questions.find((item) => item.id === questionId);
+        if (question) question.options.push(`Variant ${question.options.length + 1}`);
+      }
+      removeOption(questionId, optionIndex) {
+        const question = this.currentSurvey.questions.find((item) => item.id === questionId);
+        if (!question || question.options.length <= 2) return UI.toast("Tanlovli savolda kamida 2 ta variant bo‘lishi kerak.", "warning");
+        question.options.splice(optionIndex, 1);
+      }
+      duplicateQuestion(questionId) {
+        const index = this.currentSurvey.questions.findIndex((item) => item.id === questionId);
+        if (index === -1) return;
+        const copy = structuredClone(this.currentSurvey.questions[index]);
+        copy.id = crypto.randomUUID();
+        copy.title = `${copy.title || "Nomsiz savol"} (Nusxa)`;
+        this.currentSurvey.questions.splice(index + 1, 0, copy);
+      }
+      deleteQuestion(questionId) {
+        if (this.currentSurvey.questions.length === 1) return UI.toast("So‘rovnomada kamida bitta savol bo‘lishi kerak.", "warning");
+        this.currentSurvey.questions = this.currentSurvey.questions.filter((item) => item.id !== questionId);
+      }
+      reorderQuestions(fromId, toId) {
+        const questions = this.currentSurvey.questions;
+        const fromIndex = questions.findIndex((item) => item.id === fromId);
+        const toIndex = questions.findIndex((item) => item.id === toId);
+        if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+        const [moved] = questions.splice(fromIndex, 1);
+        questions.splice(toIndex, 0, moved);
+      }
+      previewType(question) {
+        const map = {
+          radio: "Bitta variant tanlanadi",
+          checkbox: "Bir nechta variant tanlanadi",
+          shorttext: "Qisqa matn kiritish",
+          longtext: "Keng matn maydoni",
+          rating: "5 yulduzli baholash",
+          linear: `${question.min} dan ${question.max} gacha shkala`,
+          yesno: "Ha / Yo‘q tugmalari",
+          date: "Sana tanlash"
+        };
+        return map[question.type] || "Field";
+      }
+      saveSurvey() {
+        this.syncMetaFromForm();
+        if (!this.currentSurvey.title.trim()) return UI.toast("So‘rovnoma nomi majburiy.", "error");
+        const invalidQuestion = this.currentSurvey.questions.find((question) => !question.title.trim());
+        if (invalidQuestion) return UI.toast("Har bir savol sarlavhaga ega bo‘lishi kerak.", "error");
+        this.app.state = Storage.patch((state) => {
+          const existingIndex = state.surveys.findIndex((item) => item.id === this.currentSurvey.id);
+          this.currentSurvey.updatedAt = new Date().toISOString();
+          if (existingIndex >= 0) state.surveys[existingIndex] = structuredClone(this.currentSurvey);
+          else state.surveys.unshift(structuredClone(this.currentSurvey));
+          return state;
+        });
+        UI.toast("So‘rovnoma muvaffaqiyatli saqlandi.", "success");
+        this.app.route = { name: "home" };
+        this.app.render();
+      }
+      renderQuestionCard(question, index) {
+        const showOptions = ["radio", "checkbox"].includes(question.type);
+        const showLinear = question.type === "linear";
+        return `
+          <article class="question-card" draggable="true" data-question-id="${question.id}" aria-label="Question ${index + 1}">
+            <div class="card-header">
+              <div>
+                <h4>${index + 1}-savol</h4>
+                <p>${question.type.replace("shorttext", "qisqa matn").replace("longtext", "uzun matn").replace("yesno", "ha/yo‘q").replace("linear", "chiziqli shkala").replace("radio", "bitta tanlov").replace("checkbox", "ko‘p tanlov").replace("rating", "baholash").replace("date", "sana")}</p>
+              </div>
+              <div class="question-actions">
+                <button class="icon-btn" data-action="builder:duplicate-question" data-id="${question.id}" aria-label="Savolni nusxalash">⧉</button>
+                <button class="icon-btn" data-action="builder:delete-question" data-id="${question.id}" aria-label="Savolni o‘chirish">✕</button>
+              </div>
+            </div>
+            <label><span>Savol matni</span><input type="text" data-field="title" data-id="${question.id}" value="${this.escape(question.title)}" placeholder="Savol matnini yozing" /></label>
+            <label><span>Yordamchi matn</span><input type="text" data-field="helpText" data-id="${question.id}" value="${this.escape(question.helpText)}" placeholder="Ixtiyoriy izoh" /></label>
+            <div class="form-grid">
+              <label>
+                <span>Turi</span>
+                <select data-field="type" data-id="${question.id}">
+                  ${[
+                    ["radio", "Bitta tanlov"], ["checkbox", "Ko‘p tanlov"], ["shorttext", "Qisqa matn"], ["longtext", "Uzun matn"],
+                    ["rating", "Yulduzli baholash"], ["linear", "Chiziqli shkala"], ["yesno", "Ha / Yo‘q"], ["date", "Sana"]
+                  ].map(([value, label]) => `<option value="${value}" ${question.type === value ? "selected" : ""}>${label}</option>`).join("")}
+                </select>
+              </label>
+              <label style="display:flex;align-items:end;gap:0.6rem;">
+                <span>Majburiy</span>
+                <label class="switch">
+                  <input type="checkbox" data-field="required" data-id="${question.id}" ${question.required ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </label>
+            </div>
+            ${showOptions ? `
+              <div>
+                <div class="card-header">
+                  <div><h4>Variantlar</h4></div>
+                  <button class="ghost-btn" data-action="builder:add-option" data-id="${question.id}">Variant qo‘shish</button>
+                </div>
+                ${question.options.map((option, optionIndex) => `
+                  <div class="option-row">
+                    <input type="text" data-field="option" data-id="${question.id}" data-option-index="${optionIndex}" value="${this.escape(option)}" placeholder="Variant ${optionIndex + 1}" />
+                    <button class="icon-btn" data-action="builder:remove-option" data-id="${question.id}" data-option-index="${optionIndex}">−</button>
+                  </div>`).join("")}
+              </div>` : ""}
+            ${showLinear ? `
+              <div class="form-grid">
+                <label><span>Minimum</span><input type="number" data-field="min" data-id="${question.id}" value="${question.min}" /></label>
+                <label><span>Maksimum</span><input type="number" data-field="max" data-id="${question.id}" value="${question.max}" /></label>
+                <label><span>Minimum yorliq</span><input type="text" data-field="minLabel" data-id="${question.id}" value="${this.escape(question.minLabel)}" /></label>
+                <label><span>Maksimum yorliq</span><input type="text" data-field="maxLabel" data-id="${question.id}" value="${this.escape(question.maxLabel)}" /></label>
+              </div>` : ""}
+          </article>
+        `;
+      }
+      render() {
+        const survey = this.currentSurvey;
+        return `
+          <section class="builder-layout">
+            <div class="card builder-panel">
+              <div class="card-header">
+                <div>
+                  <h2>So‘rovnoma yaratuvchisi</h2>
+                  <p>Savollarni yarating, tartibini o‘zgartiring, nusxalang va jonli ko‘rinishda tekshiring.</p>
+                </div>
+                <div class="toolbar">
+                  <button class="secondary-btn" data-action="builder:new">Yangi qoralama</button>
+                  <button class="primary-btn" data-action="builder:save">Saqlash</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label><span>Nomi</span><input type="text" id="surveyTitle" value="${this.escape(survey.title)}" placeholder="So‘rovnoma nomini kiriting" /></label>
+                <label><span>Kategoriya</span><select id="surveyCategory">${Seeder.categories.map((category) => `<option ${survey.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label>
+                <label><span>Oxirgi sana</span><input type="date" id="surveyDeadline" value="${survey.deadline}" /></label>
+                <label><span>Holati</span><select id="surveyStatus">${["Qoralama", "Faol", "Yopiq"].map((status) => `<option ${survey.status === status ? "selected" : ""}>${status}</option>`).join("")}</select></label>
+              </div>
+              <label style="margin-top: 1rem; display:grid; gap:0.45rem;"><span>Tavsif</span><textarea id="surveyDescription" placeholder="So‘rovnoma haqida qisqacha yozing">${this.escape(survey.description)}</textarea></label>
+              <div class="card-header" style="margin-top:1rem;">
+                <div><h3>Savollar</h3><p>Kartalarni sudrab joyini almashtiring. Har bir blokda alohida sozlamalar bor.</p></div>
+                <button class="secondary-btn" data-action="builder:add-question">Savol qo‘shish</button>
+              </div>
+              <div class="question-list stagger">${survey.questions.map((question, index) => this.renderQuestionCard(question, index)).join("")}</div>
+            </div>
+            <aside class="preview-shell">
+              <div class="card-header">
+                <div><h2>Jonli ko‘rinish</h2><p>Tahrirlash jarayonida respondent ko‘radigan ko‘rinish shu yerda yangilanadi.</p></div>
+              </div>
+              <div class="preview-surface">
+                <div>
+                  <div class="badge-row">
+                    <span class="status-badge ${Utils.statusClass(survey.status)}">${survey.status}</span>
+                    <span class="badge badge-accent">${survey.category || "Category"}</span>
+                  </div>
+                  <h3 style="margin-top:0.9rem;">${this.escape(survey.title || "Nomsiz so‘rovnoma")}</h3>
+                  <p style="margin-top:0.6rem;color:var(--text-secondary);">${this.escape(survey.description || "So‘rovnoma tavsifi shu yerda ko‘rinadi.")}</p>
+                </div>
+                ${survey.questions.map((question, index) => `<div class="preview-question"><strong>${index + 1}. ${this.escape(question.title || "Untitled question")}${question.required ? " *" : ""}</strong><p style="color:var(--text-secondary);margin-top:0.4rem;">${this.previewType(question)}</p></div>`).join("")}
+              </div>
+            </aside>
+          </section>
+        `;
+      }
+    }
+
+    class SurveyManager {
+      constructor(app) {
+        this.app = app;
+        this.filters = { search: "", status: "Barchasi", category: "Barchasi", from: "", to: "", sort: "createdAt" };
+      }
+      responseCount(surveyId) { return this.app.state.responses.filter((response) => response.surveyId === surveyId).length; }
+      stats() {
+        const surveys = this.app.state.surveys;
+        const responses = this.app.state.responses;
+        const completionRates = surveys.map((survey) => this.responseCount(survey.id) ? 100 : survey.status === "Qoralama" ? 0 : 65);
+        return {
+          totalSurveys: surveys.length,
+          activeSurveys: surveys.filter((survey) => survey.status === "Faol").length,
+          totalResponses: responses.length,
+          avgCompletionRate: completionRates.length ? Math.round(completionRates.reduce((sum, value) => sum + value, 0) / completionRates.length) : 0
+        };
+      }
+      filteredSurveys() {
+        const { search, status, category, from, to, sort } = this.filters;
+        const surveys = [...this.app.state.surveys].filter((survey) => {
+          const matchesSearch = !search || [survey.title, survey.description, survey.category].join(" ").toLowerCase().includes(search.toLowerCase());
+          const matchesStatus = status === "Barchasi" || survey.status === status;
+          const matchesCategory = category === "Barchasi" || survey.category === category;
+          const created = new Date(survey.createdAt).getTime();
+          const matchesFrom = !from || created >= new Date(from).getTime();
+          const matchesTo = !to || created <= new Date(to).getTime() + 86400000;
+          return matchesSearch && matchesStatus && matchesCategory && matchesFrom && matchesTo;
+        });
+        surveys.sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) : sort === "responses" ? this.responseCount(b.id) - this.responseCount(a.id) : new Date(b.createdAt) - new Date(a.createdAt));
+        return surveys;
+      }
+      render() {
+        const stats = this.stats();
+        const surveys = this.filteredSurveys();
+        return `
+          <section class="section-stack">
+            <div class="dashboard-grid stagger">
+              <article class="stat-card"><small>Jami so‘rovnomalar</small><h3>${stats.totalSurveys}</h3><p>Barcha qoralama, faol va arxivlangan so‘rovnomalar.</p></article>
+              <article class="stat-card"><small>Faol so‘rovnomalar</small><h3>${stats.activeSurveys}</h3><p>Hozir respondentlarga ochiq bo‘lganlari.</p></article>
+              <article class="stat-card"><small>Jami javoblar</small><h3>${stats.totalResponses}</h3><p>Tizim bo‘yicha barcha yuborilgan javoblar.</p></article>
+              <article class="stat-card"><small>O‘rtacha yakunlash</small><h3>${stats.avgCompletionRate}%</h3><p>Saqlangan ishtirok ma'lumotlari asosida hisoblangan.</p></article>
+            </div>
+            <section class="card">
+              <div class="card-header">
+                <div><h2>So‘rovnomalarni boshqarish</h2><p>Qidiring, filtrlang, saralang, ulashing va tahlilga o‘ting.</p></div>
+                <button class="primary-btn" data-action="admin:new-survey">So‘rovnoma yaratish</button>
+              </div>
+              <div class="filter-grid">
+                <input id="searchSurvey" value="${this.filters.search}" placeholder="So‘rovnoma qidirish..." />
+                <select id="statusFilter">${["Barchasi", "Faol", "Yopiq", "Qoralama"].map((item) => `<option ${this.filters.status === item ? "selected" : ""}>${item}</option>`).join("")}</select>
+                <select id="categoryFilter">${["Barchasi", ...Seeder.categories].map((item) => `<option ${this.filters.category === item ? "selected" : ""}>${item}</option>`).join("")}</select>
+                <input type="date" id="fromFilter" value="${this.filters.from}" />
+                <input type="date" id="toFilter" value="${this.filters.to}" />
+                <select id="sortFilter">${[["createdAt", "Yaratilgan sana"], ["responses", "Javoblar soni"], ["title", "Nomi"]].map(([value, label]) => `<option value="${value}" ${this.filters.sort === value ? "selected" : ""}>${label}</option>`).join("")}</select>
+              </div>
+            </section>
+            <section class="survey-grid stagger">
+              ${surveys.length ? surveys.map((survey) => `
+                <article class="survey-card">
+                  <div class="badge-row">
+                    <span class="status-badge ${Utils.statusClass(survey.status)}">${survey.status}</span>
+                    <span class="badge badge-accent">${survey.category}</span>
+                  </div>
+                  <div><h3>${survey.title}</h3><p style="color:var(--text-secondary);margin-top:0.45rem;">${survey.description}</p></div>
+                  <div class="meta-row"><span>Yaratilgan: ${Utils.formatDate(survey.createdAt)}</span><span>${this.responseCount(survey.id)} ta javob</span><span>${survey.questions.length} ta savol</span></div>
+                  <div class="toolbar">
+                    <button class="ghost-btn" data-action="admin:edit-survey" data-id="${survey.id}">Tahrirlash</button>
+                    <button class="ghost-btn" data-action="admin:view-results" data-id="${survey.id}">Tahlil</button>
+                    <button class="ghost-btn" data-action="admin:copy-link" data-id="${survey.id}">Havola nusxasi</button>
+                    <button class="status-btn" data-action="admin:toggle-status" data-id="${survey.id}">${survey.status === "Faol" ? "Yopish" : "Faollashtirish"}</button>
+                    <button class="danger-btn" data-action="admin:delete-survey" data-id="${survey.id}">O‘chirish</button>
+                  </div>
+                </article>`).join("") : UI.emptyState("So‘rovnoma topilmadi", "Filtrlarni o‘zgartiring yoki yangi so‘rovnoma yarating.", "So‘rovnoma yaratish", "admin:new-survey")}
+            </section>
+          </section>
+        `;
+      }
+    }
+
+    class SurveyRenderer extends BaseView {
+      constructor(app) {
+        super();
+        this.app = app;
+        this.viewMode = "single";
+        this.currentStep = 0;
+        this.startTime = Date.now();
+        this.answers = {};
+      }
+      loadSurvey(surveyId) {
+        const survey = this.app.state.surveys.find((item) => item.id === surveyId && item.status === "Faol");
+        if (!survey) return null;
+        this.survey = survey;
+        const draft = this.app.state.drafts[survey.id];
+        this.answers = draft?.answers || {};
+        this.currentStep = draft?.currentStep || 0;
+        this.viewMode = draft?.mode || "single";
+        this.startTime = Date.now();
+        return survey;
+      }
+      alreadySubmitted(surveyId) {
+        return this.app.state.responses.some((response) => response.surveyId === surveyId && response.fingerprint === this.app.state.settings.fingerprint);
+      }
+      computeCompletionPercent() {
+        const answered = this.survey.questions.filter((question) => {
+          const value = this.answers[question.id];
+          return Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== "";
+        }).length;
+        return Math.round((answered / this.survey.questions.length) * 100);
+      }
+      saveDraft() {
+        this.app.state = Storage.patch((state) => {
+          state.drafts[this.survey.id] = {
+            answers: structuredClone(this.answers),
+            currentStep: this.currentStep,
+            mode: this.viewMode,
+            savedAt: new Date().toISOString()
+          };
+          return state;
+        });
+      }
+      updateAnswer(questionId, value, type = null) {
+        if (type === "checkbox") {
+          const existing = Array.isArray(this.answers[questionId]) ? this.answers[questionId] : [];
+          this.answers[questionId] = existing.includes(value) ? existing.filter((item) => item !== value) : [...existing, value];
+        } else {
+          this.answers[questionId] = value;
+        }
+        this.saveDraft();
+      }
+      validateCurrent() {
+        const questions = this.viewMode === "single" ? [this.survey.questions[this.currentStep]] : this.survey.questions;
+        const invalid = questions.find((question) => {
+          if (!question.required) return false;
+          const value = this.answers[question.id];
+          if (question.type === "checkbox") return !Array.isArray(value) || value.length === 0;
+          return value === undefined || value === null || value === "";
+        });
+        if (invalid) {
+          const panel = document.querySelector(`[data-question-step="${invalid.id}"]`) || document.querySelector(".wizard-step");
+          panel?.classList.add("shake");
+          setTimeout(() => panel?.classList.remove("shake"), 400);
+          UI.toast("Davom etishdan oldin majburiy savolni to‘ldiring.", "warning");
+          return false;
+        }
+        return true;
+      }
+      nextStep() {
+        if (!this.validateCurrent()) return;
+        this.currentStep = Math.min(this.currentStep + 1, this.survey.questions.length - 1);
+        this.saveDraft();
+        this.app.render();
+      }
+      previousStep() {
+        this.currentStep = Math.max(this.currentStep - 1, 0);
+        this.saveDraft();
+        this.app.render();
+      }
+      submit() {
+        if (this.alreadySubmitted(this.survey.id)) return UI.toast("Ushbu qurilmadan bu so‘rovnoma allaqachon yuborilgan.", "warning");
+        if (!this.validateCurrent()) return;
+        const completionSeconds = Math.max(20, Math.floor((Date.now() - this.startTime) / 1000));
+        this.app.state = Storage.patch((state) => {
+          state.responses.push({
+            id: crypto.randomUUID(),
+            surveyId: this.survey.id,
+            fingerprint: state.settings.fingerprint,
+            submittedAt: new Date().toISOString(),
+            completionSeconds,
+            answers: structuredClone(this.answers)
+          });
+          delete state.drafts[this.survey.id];
+          return state;
+        });
+        this.app.route = { name: "submitted", surveyId: this.survey.id };
+        UI.toast("So‘rovnoma muvaffaqiyatli yuborildi.", "success");
+        this.app.render();
+      }
+      renderQuestion(question, value) {
+        const required = question.required ? `<span style="color:#ff90a5;">*</span>` : "";
+        const help = question.helpText ? `<p style="color:var(--text-secondary);margin-top:0.4rem;">${question.helpText}</p>` : "";
+        const name = `q-${question.id}`;
+        let control = "";
+        if (question.type === "radio" || question.type === "checkbox") {
+          control = `<div class="choice-list">${question.options.map((option, index) => {
+            const inputId = `${name}-${index}`;
+            const checked = question.type === "radio" ? value === option : Array.isArray(value) && value.includes(option);
+            return `<label class="choice-item" for="${inputId}"><input id="${inputId}" type="${question.type === "radio" ? "radio" : "checkbox"}" name="${name}" value="${option}" ${checked ? "checked" : ""} data-question-id="${question.id}" /><span>${option}</span></label>`;
+          }).join("")}</div>`;
+        } else if (question.type === "shorttext") {
+          control = `<input type="text" value="${this.escape(value || "")}" data-question-id="${question.id}" placeholder="Javobingizni kiriting" />`;
+        } else if (question.type === "longtext") {
+          control = `<textarea data-question-id="${question.id}" placeholder="Batafsil javob yozing">${this.escape(value || "")}</textarea>`;
+        } else if (question.type === "rating") {
+          const current = Number(value || 0);
+          control = `<div class="star-row">${[1,2,3,4,5].map((star) => `<button class="star-btn ${current >= star ? "active" : ""}" data-action="respondent:set-rating" data-question-id="${question.id}" data-value="${star}" aria-label="${star} stars">★</button>`).join("")}</div>`;
+        } else if (question.type === "linear") {
+          const current = typeof value === "number" ? value : question.min;
+          control = `<div class="linear-scale-row"><input type="range" min="${question.min}" max="${question.max}" value="${current}" data-question-id="${question.id}" /><div class="linear-scale-labels"><span>${question.minLabel}</span><strong>${current}</strong><span>${question.maxLabel}</span></div></div>`;
+        } else if (question.type === "yesno") {
+          control = `<div class="toolbar" style="margin-top:1rem;"><button class="secondary-btn ${value === true ? "active" : ""}" data-action="respondent:set-yesno" data-question-id="${question.id}" data-value="true">Ha</button><button class="ghost-btn ${value === false ? "active" : ""}" data-action="respondent:set-yesno" data-question-id="${question.id}" data-value="false">Yo‘q</button></div>`;
+        } else if (question.type === "date") {
+          control = `<input type="date" value="${value || ""}" data-question-id="${question.id}" />`;
+        }
+        return `<div><h3>${question.title} ${required}</h3>${help}<div style="margin-top:1rem;">${control}</div></div>`;
+      }
+      renderSingleQuestion() {
+        const question = this.survey.questions[this.currentStep];
+        return `
+          <div class="wizard-step" data-question-step="${question.id}">
+            <small style="color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.14em;">Savol ${this.currentStep + 1} / ${this.survey.questions.length}</small>
+            ${this.renderQuestion(question, this.answers[question.id])}
+          </div>
+          <div class="wizard-footer">
+            <button class="ghost-btn" data-action="respondent:back" ${this.currentStep === 0 ? "disabled" : ""}>Orqaga</button>
+            ${this.currentStep < this.survey.questions.length - 1 ? `<button class="primary-btn" data-action="respondent:next">Keyingi</button>` : `<button class="primary-btn" data-action="respondent:submit">Yuborish</button>`}
+          </div>`;
+      }
+      renderAllQuestions() {
+        return `
+          <div class="question-list">
+            ${this.survey.questions.map((question, index) => `<div class="wizard-step"><small style="color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.14em;">Savol ${index + 1}</small>${this.renderQuestion(question, this.answers[question.id])}</div>`).join("")}
+          </div>
+          <div class="wizard-footer">
+            <button class="ghost-btn" data-action="nav:respondent">Ro‘yxatga qaytish</button>
+            <button class="primary-btn" data-action="respondent:submit">Yuborish</button>
+          </div>`;
+      }
+      renderSurveyCatalog() {
+        const surveys = this.app.state.surveys.filter((survey) => survey.status === "Faol");
+        const search = this.app.respondentFilters.search || "";
+        const category = this.app.respondentFilters.category || "Barchasi";
+        const filtered = surveys.filter((survey) => {
+          const matchesSearch = !search || [survey.title, survey.description].join(" ").toLowerCase().includes(search.toLowerCase());
+          const matchesCategory = category === "Barchasi" || survey.category === category;
+          return matchesSearch && matchesCategory;
+        });
+        return `
+          <section class="section-stack">
+            <section class="card">
+              <div class="card-header"><div><h2>Faol so‘rovnomalar</h2><p>Ochiq so‘rovnomalar, muddatlar va ishtirok holatini ko‘ring.</p></div></div>
+              <div class="filter-grid">
+                <input id="respondentSearch" value="${search}" placeholder="So‘rovnoma qidirish..." />
+                <select id="respondentCategory">${["Barchasi", ...Seeder.categories].map((item) => `<option ${category === item ? "selected" : ""}>${item}</option>`).join("")}</select>
+              </div>
+            </section>
+            <section class="survey-grid stagger">
+              ${filtered.length ? filtered.map((survey) => `<article class="survey-card">
+                <div class="badge-row"><span class="badge badge-accent">${survey.category}</span><span class="badge ${this.alreadySubmitted(survey.id) ? "badge-warning" : ""}">${this.alreadySubmitted(survey.id) ? "Avval yuborilgan" : "Ochiq"}</span></div>
+                <div><h3>${survey.title}</h3><p style="color:var(--text-secondary);margin-top:0.45rem;">${survey.description}</p></div>
+                <div class="meta-row"><span class="countdown">${Utils.daysLeft(survey.deadline)}</span><span>${survey.questions.length} ta savol</span><span>Muddat: ${Utils.formatDate(survey.deadline)}</span></div>
+                <div class="toolbar"><button class="primary-btn" data-action="respondent:open-survey" data-id="${survey.id}" ${this.alreadySubmitted(survey.id) ? "disabled" : ""}>${this.alreadySubmitted(survey.id) ? "Yuborilgan" : "Boshlash"}</button></div>
+              </article>`).join("") : UI.emptyState("Faol so‘rovnoma yo‘q", "Boshqa kalit so‘z yoki kategoriya bilan urinib ko‘ring.", "Filtrlarni tozalash", "respondent:reset-filters")}
+            </section>
+          </section>
+        `;
+      }
+      renderSurveyTaking() {
+        if (!this.survey) return `<section class="card">${UI.emptyState("So‘rovnoma topilmadi", "Havola noto‘g‘ri bo‘lishi yoki so‘rovnoma faol emas.", "Ro‘yxatga qaytish", "nav:respondent")}</section>`;
+        const progress = this.viewMode === "all" ? this.computeCompletionPercent() : Math.round(((this.currentStep + 1) / this.survey.questions.length) * 100);
+        return `
+          <section class="section-stack">
+            <section class="card">
+              <div class="card-header">
+                <div><h2>${this.survey.title}</h2><p>${this.survey.description}</p></div>
+                <div class="segmented"><button class="${this.viewMode === "single" ? "active" : ""}" data-action="respondent:set-mode" data-mode="single">Bittadan</button><button class="${this.viewMode === "all" ? "active" : ""}" data-action="respondent:set-mode" data-mode="all">Hammasi</button></div>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${progress}%"></div></div>
+              <div class="meta-row"><span>${progress}% bajarildi</span><span>${this.survey.questions.length} ta savol</span><span>${Utils.daysLeft(this.survey.deadline)}</span></div>
+            </section>
+            <section class="card wizard-card">${this.viewMode === "single" ? this.renderSingleQuestion() : this.renderAllQuestions()}</section>
+          </section>`;
+      }
+      renderSubmitted() {
+        const survey = this.app.state.surveys.find((item) => item.id === this.app.route.surveyId);
+        return `
+          <section class="card empty-state">
+            <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(67,233,123,0.22)" stroke-width="10" />
+              <path d="M38 62L53 76L82 46" fill="none" stroke="#43e97b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div><h2>Javob qabul qilindi</h2><p>"${survey?.title || "ushbu so‘rovnoma"}" ni to‘ldirganingiz uchun rahmat. Javobingiz brauzerda saqlandi.</p></div>
+            <button class="primary-btn" data-action="nav:respondent">Boshqa so‘rovnomalarni ko‘rish</button>
+          </section>`;
+      }
+    }
+
+    class Analytics extends BaseView {
+      constructor(app) {
+        super();
+        this.app = app;
+        this.currentResponseIndex = 0;
+        this.textSahifa = {};
+        this.charts = [];
+      }
+      getSurvey(surveyId) { return this.app.state.surveys.find((item) => item.id === surveyId); }
+      getResponses(surveyId) { return this.app.state.responses.filter((response) => response.surveyId === surveyId); }
+      metrics(survey, responses) {
+        const total = responses.length;
+        return {
+          total,
+          completionRate: total ? 100 : 0,
+          avgSeconds: total ? Math.round(responses.reduce((sum, item) => sum + (item.completionSeconds || 0), 0) / total) : 0
+        };
+      }
+      aggregateChoice(question, responses) {
+        const counts = Object.fromEntries(question.options.map((option) => [option, 0]));
+        responses.forEach((response) => {
+          const answer = response.answers[question.id];
+          if (Array.isArray(answer)) answer.forEach((option) => counts[option] = (counts[option] || 0) + 1);
+          else if (answer) counts[answer] = (counts[answer] || 0) + 1;
+        });
+        return counts;
+      }
+      aggregateNumeric(question, responses) {
+        const counts = {};
+        responses.forEach((response) => {
+          const value = response.answers[question.id];
+          if (value !== undefined && value !== null && value !== "") counts[value] = (counts[value] || 0) + 1;
+        });
+        return counts;
+      }
+      renderBarStack(counts, totalResponses) {
+        return `<div class="bar-stack">${Object.entries(counts).map(([label, count]) => {
+          const percent = totalResponses ? Math.round((count / totalResponses) * 100) : 0;
+          return `<div class="bar-row"><header><span>${label}</span><span>${count} · ${percent}%</span></header><div class="bar-track"><div class="bar-fill" style="--target:${percent}%"></div></div></div>`;
+        }).join("")}</div>`;
+      }
+      renderQuestionAnalytics(question, responses, surveyId, index) {
+        const id = `chart-${surveyId}-${index}`;
+        if (["radio", "checkbox", "yesno"].includes(question.type)) {
+          const counts = question.type === "yesno"
+            ? responses.reduce((acc, response) => {
+                const value = response.answers[question.id];
+                if (value === true) acc["Ha"] += 1;
+                if (value === false) acc["Yo'q"] += 1;
+                return acc;
+              }, { "Ha": 0, "Yo'q": 0 })
+            : this.aggregateChoice(question, responses);
+          return `<article class="card"><div class="card-header"><div><h3>${question.title}</h3><p>Choice distribution</p></div></div>${this.renderBarStack(counts, responses.length)}<div class="chart-wrap"><canvas id="${id}"></canvas></div></article>`;
+        }
+        if (["rating", "linear"].includes(question.type)) {
+          const counts = this.aggregateNumeric(question, responses);
+          const values = Object.entries(counts).map(([label, count]) => ({ label, count })).sort((a, b) => Number(a.label) - Number(b.label));
+          const totalPoints = values.reduce((sum, item) => sum + Number(item.label) * item.count, 0);
+          const totalResponses = values.reduce((sum, item) => sum + item.count, 0);
+          const avg = totalResponses ? (totalPoints / totalResponses).toFixed(1) : "0.0";
+          return `<article class="card"><div class="card-header"><div><h3>${question.title}</h3><p>Ortacha baho ${avg}${question.type === "rating" ? " / 5" : ""}</p></div>${question.type === "rating" ? `<div class="star-row">${[1,2,3,4,5].map((star) => `<span class="star-btn ${Number(avg) >= star ? "active" : ""}">★</span>`).join("")}</div>` : ""}</div>${this.renderBarStack(Object.fromEntries(values.map((item) => [item.label, item.count])), responses.length)}</article>`;
+        }
+        const textAnswers = responses.map((response) => response.answers[question.id]).filter(Boolean);
+        const page = this.textPage[question.id] || 0;
+        const perPage = 4;
+        const paged = textAnswers.slice(page * perPage, page * perPage + perPage);
+        return `<article class="card"><div class="card-header"><div><h3>${question.title}</h3><p>${textAnswers.length} ta matnli javob yigildi</p></div></div><div class="text-answer-list">${paged.length ? paged.map((answer) => `<div class="text-answer-item"><div>${this.escape(answer)}</div><button class="ghost-btn" data-action="analytics:copy-answer" data-answer="${encodeURIComponent(answer)}">Javobni nusxalash</button></div>`).join("") : `<p style="color:var(--text-secondary);">Hozircha matnli javob yoq.</p>`}</div><div class="pagination"><button class="ghost-btn" data-action="analytics:text-prev" data-id="${question.id}" ${page === 0 ? "disabled" : ""}>Oldingi</button><span>Sahifa ${page + 1} / ${Math.max(1, Math.ceil(textAnswers.length / perPage))}</span><button class="ghost-btn" data-action="analytics:text-next" data-id="${question.id}" ${(page + 1) * perPage >= textAnswers.length ? "disabled" : ""}>Keyingi</button></div></article>`;
+      }
+      mountCharts(surveyId) {
+        this.charts.forEach((chart) => chart.destroy());
+        this.charts = [];
+        const survey = this.getSurvey(surveyId);
+        const responses = this.getResponses(surveyId);
+        survey?.questions.forEach((question, index) => {
+          if (!["radio", "checkbox", "yesno"].includes(question.type)) return;
+          const canvas = document.getElementById(`chart-${surveyId}-${index}`);
+          if (!canvas) return;
+          const counts = question.type === "yesno"
+            ? responses.reduce((acc, response) => {
+                const value = response.answers[question.id];
+                if (value === true) acc["Ha"] += 1;
+                if (value === false) acc["Yo'q"] += 1;
+                return acc;
+              }, { "Ha": 0, "Yo'q": 0 })
+            : this.aggregateChoice(question, responses);
+          this.charts.push(new Chart(canvas, {
+            type: "doughnut",
+            data: { labels: Object.keys(counts), datasets: [{ data: Object.values(counts), backgroundColor: ["#6c63ff", "#ff6584", "#43e97b", "#f7971e", "#4cc9f0", "#ffd166"], borderWidth: 0 }] },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: getComputedStyle(document.body).getPropertyValue("--text-primary").trim() || "#f0f0ff" } } }
+            }
+          }));
+        });
+      }
+      exportCSV(surveyId) {
+        const survey = this.getSurvey(surveyId);
+        const responses = this.getResponses(surveyId);
+        const headers = ["submission_id", "submitted_at", "completion_seconds", ...survey.questions.map((question) => question.title)];
+        const rows = responses.map((response) => [response.id, response.submittedAt, response.completionSeconds, ...survey.questions.map((question) => response.answers[question.id] ?? "")]);
+        const csv = [headers, ...rows].map((row) => row.map(Utils.csvEscape).join(",")).join("\n");
+        Utils.downloadFile(`${Utils.slugify(survey.title)}-responses.csv`, csv, "text/csv;charset=utf-8");
+        UI.toast("CSV eksport qilindi.", "success");
+      }
+      exportJSON(surveyId) {
+        const survey = this.getSurvey(surveyId);
+        const responses = this.getResponses(surveyId);
+        Utils.downloadFile(`${Utils.slugify(survey.title)}-summary.json`, JSON.stringify({ survey, metrics: this.metrics(survey, responses), exportedAt: new Date().toISOString(), responses }, null, 2), "application/json");
+        UI.toast("JSON hisobot eksport qilindi.", "success");
+      }
+      formatAnswer(answer) {
+        if (Array.isArray(answer)) return answer.join(", ");
+        if (typeof answer === "boolean") return answer ? "Ha" : "Yo'q";
+        return this.escape(answer ?? "Javob yo'q");
+      }
+      render(surveyId) {
+        const survey = this.getSurvey(surveyId);
+        if (!survey) return `<section class="card">${UI.emptyState("Tahlil mavjud emas", "Sorilgan sorovnoma endi mavjud emas.", "Boshqaruvga qaytish", "nav:admin")}</section>`;
+        const responses = this.getResponses(survey.id);
+        const metrics = this.metrics(survey, responses);
+        const currentResponse = responses[this.currentResponseIndex];
+        return `
+          <section class="section-stack">
+            <section class="dashboard-grid stagger">
+              <article class="stat-card"><small>Jami javoblar</small><h3>${metrics.total}</h3><p>Ushbu sorovnoma boyicha saqlangan javoblar.</p></article>
+              <article class="stat-card"><small>Yakunlash darajasi</small><h3>${metrics.completionRate}%</h3><p>Majburiy maydonlar toldirilgan holda yuborilganlar ulushi.</p></article>
+              <article class="stat-card"><small>Ortacha vaqt</small><h3>${metrics.avgSeconds}s</h3><p>Ortacha toldirish davomiyligi.</p></article>
+              <article class="stat-card"><small>Muddat</small><h3>${Utils.daysLeft(survey.deadline)}</h3><p>${Utils.formatDate(survey.deadline)}</p></article>
+            </section>
+            <section class="card">
+              <div class="card-header">
+                <div><h2>${survey.title} tahlili</h2><p>${survey.description}</p></div>
+                <div class="toolbar"><button class="secondary-btn" data-action="analytics:export-csv" data-id="${survey.id}">CSV eksport</button><button class="ghost-btn" data-action="analytics:export-json" data-id="${survey.id}">JSON eksport</button><button class="ghost-btn" data-action="nav:admin">Orqaga</button></div>
+              </div>
+            </section>
+            <section class="analytics-grid stagger">${survey.questions.map((question, index) => this.renderQuestionAnalytics(question, responses, survey.id, index)).join("")}</section>
+            <section class="card">
+              <div class="card-header"><div><h2>Alohida javob korish</h2><p>Har bir topshirilgan javobni birma-bir koring.</p></div></div>
+              ${responses.length ? `<div class="response-answer-item"><strong>Javob ${this.currentResponseIndex + 1} / ${responses.length}</strong><span style="color:var(--text-secondary);">Yuborilgan: ${Utils.formatDate(currentResponse.submittedAt)} | ${currentResponse.completionSeconds}s</span>${survey.questions.map((question) => `<div class="response-answer-item"><strong>${question.title}</strong><div>${this.formatAnswer(currentResponse.answers[question.id])}</div></div>`).join("")}</div><div class="response-viewer-nav" style="margin-top:1rem;"><button class="ghost-btn" data-action="analytics:prev-response" ${this.currentResponseIndex === 0 ? "disabled" : ""}>Oldingi</button><button class="ghost-btn" data-action="analytics:next-response" ${this.currentResponseIndex >= responses.length - 1 ? "disabled" : ""}>Keyingi</button></div>` : UI.emptyState("Hozircha javob yoq", "Malumot yigish uchun sorovnoma havolasini ulashing.", "Boshqaruvga qaytish", "nav:admin")}
+            </section>
+          </section>`;
+      }
+    }
+
+    class AppController {
+      constructor() {
+        this.state = Storage.safeLoad();
+        this.builder = new SurveyBuilder(this);
+        this.manager = new SurveyManager(this);
+        this.renderer = new SurveyRenderer(this);
+        this.analytics = new Analytics(this);
+        this.route = this.readRoute();
+        this.respondentFilters = { search: "", category: "Barchasi" };
+      }
+      readRoute() {
+        const hash = window.location.hash.replace(/^#/, "");
+        if (hash.startsWith("survey-")) return { name: "take-survey", surveyId: hash };
+        return { name: "home" };
+      }
+      init() {
+        document.body.classList.toggle("light", this.state.settings.theme === "light");
+        this.render(true);
+        window.addEventListener("hashchange", () => {
+          this.route = this.readRoute();
+          this.render();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") document.getElementById("confirmModal")?.classList.remove("active");
+        });
+        document.getElementById("confirmModal")?.addEventListener("click", (event) => {
+          if (event.target.id === "confirmModal") event.target.classList.remove("active");
+        });
+      }
+      renderSkeletons() {
+        return `<section class="section-stack"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></section>`;
+      }
+      render(initial = false) {
+        const app = document.getElementById("app");
+        if (initial) {
+          app.innerHTML = this.renderSkeletons();
+          setTimeout(() => this.render(), 180);
+          return;
+        }
+        const isAdmin = this.state.settings.selectedRole === "admin";
+        app.innerHTML = `
+          <header class="topbar">
+            <div class="brand">
+              <div class="brand-mark">OS</div>
+              <div><small>Onlayn sorovnoma tizimi</small><h1>Tahririy tahlil maydoni</h1></div>
+            </div>
+            <div class="topbar-actions">
+              <div class="segmented" aria-label="Rol tanlash">
+                <button class="${!isAdmin ? "active" : ""}" data-action="role:respondent">👤 Ishtirokchi rejimi</button>
+                <button class="${isAdmin ? "active" : ""}" data-action="role:admin">🔧 Administrator rejimi</button>
+              </div>
+              <button class="theme-toggle" data-action="theme:toggle" aria-label="Mavzuni almashtirish">${this.state.settings.theme === "dark" ? "🌙" : "☀️"}</button>
+            </div>
+          </header>
+          <section class="hero-card">
+            <h2>${isAdmin ? "Jonli tahlil bilan puxta sorovnomalar yarating" : "Qulay bosqichma-bosqich faol sorovnomalarni koring"}</h2>
+            <p>${isAdmin ? "Bitta statik ilova ichida barcha sorovnomalarni boshqaring: sudrab tashlash orqali savol yaratish, holat nazorati, eksport va boy tahlil panellari." : "Muddatlarni koring, qoralamani davom ettiring, savollarga bittadan yoki birdaniga javob bering va xavfsiz yuboring."}</p>
+            ${isAdmin ? this.renderAdmin() : this.renderRespondent()}
+          </section>`;
+        this.bindEvents();
+        if (this.route.name === "take-survey") this.maybePromptResume();
+        if (this.route.name === "analytics") this.analytics.mountCharts(this.route.surveyId);
+      }
+      renderAdmin() {
+        const routeName = this.route.name;
+        return `
+          <div class="section-stack">
+            <div class="segmented" aria-label="Admin navigation">
+              <button class="${routeName === "builder" ? "active" : ""}" data-action="nav:builder">Yaratuvchi</button>
+              <button class="${routeName === "analytics" ? "active" : ""}" data-action="nav:analytics-home">Natijalar</button>
+              <button class="${routeName !== "builder" && routeName !== "analytics" ? "active" : ""}" data-action="nav:admin">Boshqaruv</button>
+            </div>
+            ${routeName === "builder" ? this.builder.render() : routeName === "analytics" ? this.analytics.render(this.route.surveyId) : this.manager.render()}
+          </div>`;
+      }
+      renderRespondent() {
+        if (this.route.name === "take-survey") {
+          this.renderer.loadSurvey(this.route.surveyId);
+          return this.renderer.renderSurveyTaking();
+        }
+        if (this.route.name === "submitted") return this.renderer.renderSubmitted();
+        return this.renderer.renderSurveyCatalog();
+      }
+      bindEvents() {
+        document.querySelectorAll("[data-action]").forEach((element) => element.addEventListener("click", () => this.handleAction(element.dataset.action, element)));
+        document.querySelectorAll("#searchSurvey, #statusFilter, #categoryFilter, #fromFilter, #toFilter, #sortFilter").forEach((element) => element.addEventListener("input", () => {
+          this.manager.filters.search = document.getElementById("searchSurvey")?.value || "";
+          this.manager.filters.status = document.getElementById("statusFilter")?.value || "Barchasi";
+          this.manager.filters.category = document.getElementById("categoryFilter")?.value || "Barchasi";
+          this.manager.filters.from = document.getElementById("fromFilter")?.value || "";
+          this.manager.filters.to = document.getElementById("toFilter")?.value || "";
+          this.manager.filters.sort = document.getElementById("sortFilter")?.value || "createdAt";
+          this.render();
+        }));
+        document.querySelectorAll("#respondentSearch, #respondentCategory").forEach((element) => element.addEventListener("input", () => {
+          this.respondentFilters.search = document.getElementById("respondentSearch")?.value || "";
+          this.respondentFilters.category = document.getElementById("respondentCategory")?.value || "Barchasi";
+          this.render();
+        }));
+        document.querySelectorAll("#surveyTitle, #surveyDescription, #surveyCategory, #surveyDeadline, #surveyStatus").forEach((element) => element.addEventListener("input", () => {
+          this.builder.syncMetaFromForm();
+          this.render();
+        }));
+        document.querySelectorAll("[data-field]").forEach((field) => {
+          const eventName = field.type === "checkbox" ? "change" : "input";
+          field.addEventListener(eventName, (event) => {
+            const { field: key, id, optionIndex } = event.target.dataset;
+            const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+            this.builder.updateQuestion(id, key, value, optionIndex !== undefined ? Number(optionIndex) : null);
+            this.render();
+          });
+        });
+        document.querySelectorAll("[draggable='true']").forEach((item) => {
+          item.addEventListener("dragstart", (event) => {
+            this.builder.draggedQuestionId = item.dataset.questionId;
+            item.classList.add("dragging");
+            event.dataTransfer.effectAllowed = "move";
+          });
+          item.addEventListener("dragend", () => item.classList.remove("dragging"));
+          item.addEventListener("dragover", (event) => event.preventDefault());
+          item.addEventListener("drop", (event) => {
+            event.preventDefault();
+            this.builder.reorderQuestions(this.builder.draggedQuestionId, item.dataset.questionId);
+            this.render();
+          });
+        });
+        if (this.route.name === "take-survey") {
+          document.querySelectorAll("[data-question-id]").forEach((element) => {
+            if (element.matches("input[type='radio'], input[type='checkbox']")) {
+              element.addEventListener("change", (event) => this.renderer.updateAnswer(event.target.dataset.questionId, event.target.value, event.target.type === "checkbox" ? "checkbox" : "radio"));
+            } else if (element.matches("input[type='range']")) {
+              element.addEventListener("input", (event) => {
+                this.renderer.updateAnswer(event.target.dataset.questionId, Number(event.target.value));
+                this.render();
+              });
+            } else if (element.matches("input, textarea")) {
+              element.addEventListener("input", (event) => this.renderer.updateAnswer(event.target.dataset.questionId, event.target.value));
+            }
+          });
+        }
+      }
+      handleAction(action, element) {
+        const [scope, type] = action.split(":");
+        if (scope === "theme") {
+          this.state = Storage.patch((state) => { state.settings.theme = state.settings.theme === "dark" ? "light" : "dark"; return state; });
+          document.body.classList.toggle("light", this.state.settings.theme === "light");
+          return this.render();
+        }
+        if (scope === "role") {
+          this.state = Storage.patch((state) => { state.settings.selectedRole = type; return state; });
+          this.route = { name: "home" };
+          window.location.hash = "";
+          return this.render();
+        }
+        if (scope === "nav") {
+          if (type === "builder") this.route = { name: "builder" };
+          else if (type === "admin") this.route = { name: "home" };
+          else if (type === "analytics-home") this.route = { name: "analytics", surveyId: this.state.surveys[0]?.id || "" };
+          else if (type === "respondent") { this.route = { name: "home" }; window.location.hash = ""; }
+          return this.render();
+        }
+        if (scope === "builder") {
+          if (type === "new") this.builder.currentSurvey = this.builder.createBlankSurvey();
+          if (type === "save") return this.builder.saveSurvey();
+          if (type === "add-question") this.builder.addQuestion();
+          if (type === "duplicate-question") this.builder.duplicateQuestion(element.dataset.id);
+          if (type === "delete-question") return UI.confirm({ title: "Savolni ochirish", text: "Bu savol sorovnoma qoralamasidan olib tashlanadi.", onConfirm: () => { this.builder.deleteQuestion(element.dataset.id); this.render(); } });
+          if (type === "add-option") this.builder.addOption(element.dataset.id);
+          if (type === "remove-option") this.builder.removeOption(element.dataset.id, Number(element.dataset.optionIndex));
+          this.route = { name: "builder" };
+          return this.render();
+        }
+        if (scope === "admin") {
+          if (type === "new-survey") { this.builder.currentSurvey = this.builder.createBlankSurvey(); this.route = { name: "builder" }; return this.render(); }
+          if (type === "edit-survey") { this.builder.loadSurvey(element.dataset.id); this.route = { name: "builder" }; return this.render(); }
+          if (type === "view-results") { this.route = { name: "analytics", surveyId: element.dataset.id }; return this.render(); }
+          if (type === "copy-link") {
+            const url = `${window.location.origin}${window.location.pathname}#${element.dataset.id}`;
+            return navigator.clipboard.writeText(url).then(() => UI.toast("Ulashish havolasi nusxalandi.", "success")).catch(() => UI.toast("Nusxalash amalga oshmadi. Clipboard ruxsati bloklangan bo?lishi mumkin.", "error"));
+          }
+          if (type === "toggle-status") {
+            this.state = Storage.patch((state) => {
+              const survey = state.surveys.find((item) => item.id === element.dataset.id);
+              if (survey) survey.status = survey.status === "Faol" ? "Yopiq" : "Faol";
+              return state;
+            });
+            return this.render();
+          }
+          if (type === "delete-survey") return UI.confirm({
+            title: "So?rovnomani o?chirish",
+            text: "Bu amal so?rovnoma va unga tegishli barcha javoblarni o?chiradi.",
+            confirmText: "Delete",
+            onConfirm: () => {
+              this.state = Storage.patch((state) => {
+                state.surveys = state.surveys.filter((item) => item.id !== element.dataset.id);
+                state.responses = state.responses.filter((item) => item.surveyId !== element.dataset.id);
+                delete state.drafts[element.dataset.id];
+                return state;
+              });
+              this.route = { name: "home" };
+              UI.toast("So'rovnoma ochirildi.", "success");
+              this.render();
+            }
+          });
+        }
+        if (scope === "respondent") {
+          if (type === "reset-filters") this.respondentFilters = { search: "", category: "Barchasi" };
+          if (type === "open-survey") {
+            this.route = { name: "take-survey", surveyId: element.dataset.id };
+            window.location.hash = element.dataset.id;
+            return;
+          }
+          if (type === "set-mode") { this.renderer.viewMode = element.dataset.mode; this.renderer.saveDraft(); }
+          if (type === "next") return this.renderer.nextStep();
+          if (type === "back") return this.renderer.previousStep();
+          if (type === "submit") return this.renderer.submit();
+          if (type === "set-rating") this.renderer.updateAnswer(element.dataset.questionId, Number(element.dataset.value));
+          if (type === "set-yesno") this.renderer.updateAnswer(element.dataset.questionId, element.dataset.value === "true");
+          return this.render();
+        }
+        if (scope === "analytics") {
+          if (type === "export-csv") return this.analytics.exportCSV(element.dataset.id);
+          if (type === "export-json") return this.analytics.exportJSON(element.dataset.id);
+          if (type === "prev-response") this.analytics.currentResponseIndex = Math.max(0, this.analytics.currentResponseIndex - 1);
+          if (type === "next-response") this.analytics.currentResponseIndex = Math.min(this.analytics.getResponses(this.route.surveyId).length - 1, this.analytics.currentResponseIndex + 1);
+          if (type === "copy-answer") navigator.clipboard.writeText(decodeURIComponent(element.dataset.answer)).then(() => UI.toast("Answer copied.", "success"));
+          if (type === "text-prev") this.analytics.textPage[element.dataset.id] = Math.max(0, (this.analytics.textPage[element.dataset.id] || 0) - 1);
+          if (type === "text-next") this.analytics.textPage[element.dataset.id] = (this.analytics.textPage[element.dataset.id] || 0) + 1;
+          return this.render();
+        }
+      }
+      maybePromptResume() {
+        if (this.route.name !== "take-survey") return;
+        const draft = this.state.drafts[this.route.surveyId];
+        if (!draft || draft.prompted) return;
+        this.state = Storage.patch((state) => {
+          if (state.drafts[this.route.surveyId]) state.drafts[this.route.surveyId].prompted = true;
+          return state;
+        });
+        UI.confirm({
+          title: "Resume saved progress",
+          text: `Ushbu so?rovnoma uchun ${Utils.formatDate(draft.savedAt)} sanasidagi qoralama mavjud.`,
+          confirmText: "Resume",
+          onConfirm: () => { this.renderer.loadSurvey(this.route.surveyId); this.render(); }
+        });
+      }
+    }
+
+    const App = new AppController();
+    App.init();
+  </script>
+</body>
+</html>
+
+
+
+
